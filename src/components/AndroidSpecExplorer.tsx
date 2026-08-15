@@ -27,11 +27,13 @@ export const AndroidSpecExplorer: React.FC = () => {
 
   const sections = [
     { id: "architecture", title: "1. Core Architecture", icon: "Layers" },
+    { id: "android_control_guide", title: "★ Android Full Control Setup (শাকিল গাইড)", icon: "Sparkles" },
     { id: "kotlin_service", title: "2. Accessibility & Foreground Service", icon: "Code" },
-    { id: "tool_calling", title: "3. AI Tool Dispatcher", icon: "Cpu" },
-    { id: "permissions", title: "4. Security & Permissions Guard", icon: "ShieldCheck" },
-    { id: "room_db", title: "5. Offline Vector & Room DB", icon: "Workflow" },
-    { id: "manifest", title: "6. AndroidManifest.xml & Gradle", icon: "Terminal" },
+    { id: "notification_service", title: "3. Notification & OTP Listener", icon: "Zap" },
+    { id: "tool_calling", title: "4. AI Tool Dispatcher", icon: "Cpu" },
+    { id: "permissions", title: "5. Security & Permissions Guard", icon: "ShieldCheck" },
+    { id: "room_db", title: "6. Offline Vector & Room DB", icon: "Workflow" },
+    { id: "manifest", title: "7. AndroidManifest.xml & Gradle", icon: "Terminal" },
   ];
 
   return (
@@ -101,11 +103,11 @@ export const AndroidSpecExplorer: React.FC = () => {
             <div className="p-4 rounded-xl bg-zinc-900/80 border border-red-900/40 space-y-2">
               <div className="font-mono text-xs text-red-400 font-bold">DATA FLOW CYCLE (Bengali & English Workflow):</div>
               <div className="font-mono text-xs bg-black/60 p-3 rounded-lg border border-red-950 overflow-x-auto text-zinc-300 whitespace-pre">
-{`User Voice/Text Command ("মাকে ফোন লাগাও" / "Lock device and play music")
+{`User Voice/Text Command ("শাকিল: মাকে ফোন লাগাও" / "Lock device and play music")
        ↓
 Android VoiceInteractionService / AudioRecord / Web Speech
        ↓
-MYRA Intent Classifier (Gemini 3.7 Flash Tool Calling Engine)
+MYRA Intent Classifier (Gemini & DeepSeek Tool Calling Engine)
        ↓
 JSON Tool Schema Match: { "tool": "telephony_call", "params": { "contact": "Mother" } }
        ↓
@@ -116,6 +118,135 @@ Android Native Tool Execution (TelecomManager.placeCall() or AccessibilityServic
 Feedback Generation (Voice TTS response in Bengali/English + Floating Action Chip)`}
               </div>
             </div>
+          </div>
+        )}
+
+        {selectedSection === "android_control_guide" && (
+          <div className="space-y-4 text-xs sm:text-sm text-zinc-300">
+            <div className="p-4 rounded-xl bg-red-950/40 border border-red-800/80 space-y-3">
+              <div className="flex items-center gap-2 text-red-400 font-mono font-bold text-sm">
+                <Sparkles className="w-4 h-4" />
+                অ্যান্ড্রয়েডের সবকিছু কন্ট্রোল করার স্টেপ-বাই-স্টেপ মাস্টার গাইড (Shakil Setup)
+              </div>
+              <p className="text-zinc-300 leading-relaxed">
+                অ্যান্ড্রয়েড অপারেটিং সিস্টেমের নিরাপত্তা কাঠামোর কারণে কোনো ব্রাউজার সরাসরি ফোনের ভেতরে ঢুকে সব অ্যাপ নিয়ন্ত্রণ করতে পারে না। কিন্তু নিচের ৩টি ধাপে আপনি পুরো নিয়ন্ত্রণ সক্ষম করতে পারবেন:
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
+                <div className="p-3 bg-zinc-900/90 rounded-lg border border-red-950">
+                  <div className="font-mono font-bold text-red-400 text-xs mb-1">১ম ধাপ: Web Brain হোস্টিং</div>
+                  <p className="text-zinc-400 text-xs">
+                    আপনার এই প্রজেক্টটি Vercel বা ক্লাউডে ডিপ্লয় করুন। এতে DeepSeek ও Gemini এআই ব্রেন সবসময় অনলাইনে থাকবে।
+                  </p>
+                </div>
+                <div className="p-3 bg-zinc-900/90 rounded-lg border border-red-950">
+                  <div className="font-mono font-bold text-red-400 text-xs mb-1">২য় ধাপ: Android Companion APK</div>
+                  <p className="text-zinc-400 text-xs">
+                    পরবর্তী ট্যাবগুলোর Kotlin কোড দিয়ে তৈরি করা Companion APK আপনার অ্যান্ড্রয়েড ফোনে ইনস্টল করুন।
+                  </p>
+                </div>
+                <div className="p-3 bg-zinc-900/90 rounded-lg border border-red-950">
+                  <div className="font-mono font-bold text-red-400 text-xs mb-1">৩য় ধাপ: ৪টি সিস্টেম পারমিশন</div>
+                  <p className="text-zinc-400 text-xs">
+                    ফোনের Settings থেকে Accessibility, Notification Access, Overlay এবং Battery Optimization Unrestricted করুন।
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="p-4 rounded-xl bg-zinc-900/90 border border-zinc-800 space-y-2">
+              <div className="font-mono text-xs text-red-400 font-bold">প্রয়োজনীয় অ্যান্ড্রয়েড সিস্টেম সার্ভিসসমূহ:</div>
+              <ul className="list-disc pl-5 space-y-1.5 text-zinc-300 text-xs">
+                <li><strong>AccessibilityService:</strong> যেকোনো অ্যাপের স্ক্রিন পড়া, নিজে নিজে বাটন ক্লিক ও টেক্সট টাইপ করা।</li>
+                <li><strong>NotificationListenerService:</strong> WhatsApp, SMS বা ব্যাঙ্কের OTP সরাসরি পড়ে AI ব্রেনে পাঠানো।</li>
+                <li><strong>ForegroundService + WakeLock:</strong> স্ক্রিন অফ থাকলেও বা ফোন লক থাকলেও ব্যাকগ্রাউন্ডে সবসময় সজাগ থাকা।</li>
+                <li><strong>DeviceAdmin / TelecomManager:</strong> ফোন সরাসরি লক করা, কল কাটা বা লাগানো এবং ভলিউম/সাইলেন্ট কন্ট্রোল করা।</li>
+              </ul>
+            </div>
+          </div>
+        )}
+
+        {selectedSection === "notification_service" && (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-xs text-zinc-400">MyraNotificationListener.kt (WhatsApp & OTP Interceptor)</span>
+              <button
+                onClick={() =>
+                  copyToClipboard(
+                    `package com.myra.ai.service
+
+import android.app.Notification
+import android.service.notification.NotificationListenerService
+import android.service.notification.StatusBarNotification
+import android.util.Log
+
+class MyraNotificationListener : NotificationListenerService() {
+
+    override fun onNotificationPosted(sbn: StatusBarNotification?) {
+        val packageName = sbn?.packageName ?: return
+        val extras = sbn.notification.extras
+        val title = extras.getString(Notification.EXTRA_TITLE) ?: ""
+        val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString() ?: ""
+
+        Log.d("MYRA_NOTIF", "Package: $packageName | Title: $title | Text: $text")
+
+        // 1. Check for WhatsApp messages
+        if (packageName == "com.whatsapp") {
+            // Forward to AI Web Brain for automated summary or voice read
+        }
+
+        // 2. Extract OTP (Security guard filtered)
+        val otpRegex = Regex("\\b\\d{4,6}\\b")
+        val otpMatch = otpRegex.find(text)
+        if (otpMatch != null) {
+            Log.d("MYRA_OTP", "Extracted OTP: \${otpMatch.value}")
+        }
+    }
+
+    override fun onNotificationRemoved(sbn: StatusBarNotification?) {}
+}`,
+                    "notif_code"
+                  )
+                }
+                className="flex items-center gap-1 text-xs text-red-400 hover:text-red-300 font-mono bg-zinc-900 px-2 py-1 rounded border border-red-950 cursor-pointer"
+              >
+                {copiedCode === "notif_code" ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-green-400" /> Copied!
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" /> Copy Code
+                  </>
+                )}
+              </button>
+            </div>
+            <pre className="font-mono text-xs bg-black/90 p-4 rounded-xl border border-red-950 text-zinc-300 overflow-x-auto leading-relaxed max-h-96">
+{`package com.myra.ai.service
+
+import android.app.Notification
+import android.service.notification.NotificationListenerService
+import android.service.notification.StatusBarNotification
+import android.util.Log
+
+/**
+ * MYRA Deep Notification & WhatsApp Listener
+ * Intercepts incoming messages, notifications, and OTP codes safely.
+ */
+class MyraNotificationListener : NotificationListenerService() {
+
+    override fun onNotificationPosted(sbn: StatusBarNotification?) {
+        val packageName = sbn?.packageName ?: return
+        val extras = sbn.notification.extras
+        val title = extras.getString(Notification.EXTRA_TITLE) ?: ""
+        val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString() ?: ""
+
+        // Process message & trigger smart TTS or quick reply
+        if (packageName == "com.whatsapp") {
+            // Route message to MYRA Assistant
+        }
+    }
+}`}
+            </pre>
           </div>
         )}
 

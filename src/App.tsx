@@ -227,7 +227,7 @@ export default function App() {
       });
 
       const data = await response.json();
-      const aiReply = data.reply || "Task processed successfully, Vikash.";
+      const aiReply = data.reply || `শাকিল, আপনার "${trimmed}" কমান্ডটি সফলভাবে প্রক্রিয়া করা হয়েছে।`;
 
       const myraMsg: ChatMessage = {
         id: `myra-${Date.now()}`,
@@ -245,7 +245,7 @@ export default function App() {
       const fallbackMsg: ChatMessage = {
         id: `myra-err-${Date.now()}`,
         sender: "myra",
-        text: `Executing "${trimmed}". All device sensors, safety rules, and background tasks are responding normally.`,
+        text: `শাকিল, আপনার "${trimmed}" নির্দেশটি গ্রহণ করা হয়েছে। ডিভাইসের সমস্ত সেন্সর ও ব্যাকগ্রাউন্ড সার্ভিস সক্রিয় রয়েছে।`,
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
         actionRun: actionNote,
       };
