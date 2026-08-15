@@ -79,7 +79,7 @@ export default function App() {
     {
       id: "init-1",
       sender: "myra",
-      text: "Hello Vikash! All your smart automation routines, device controls, and safety systems are active. How can I assist you right now?",
+      text: "হ্যালো শাকিল! আমি মায়েরা (MYRA), আপনার এআই অ্যাসিস্ট্যান্ট। আপনার ডিভাইসের সমস্ত অটোমেশন, সিকিউরিটি ও ভয়েস কন্ট্রোল সক্রিয় রয়েছে। আমাকে যেকোনো প্রশ্ন করতে পারেন বা ফোনের যেকোনো কাজের নির্দেশ দিতে পারেন!",
       timestamp: "10:26 AM",
     },
   ]);

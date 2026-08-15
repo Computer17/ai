@@ -45,14 +45,50 @@ async function startServer() {
       const client = getGenAI();
 
       // System instruction for MYRA persona
-      const systemInstruction = `You are MYRA (Mindful Yielding Responsive Assistant), a cutting-edge, highly intelligent, private, and powerful personal AI companion built for Android and modern devices.
-You are capable of voice assistance, screen automation, deep research, file management, home/device automation, communication tasks (WhatsApp, SMS, calls, emails), safety guardrails, and habit learning.
-Your tone is confident, friendly, crisp, modern, and empathetic. Keep responses concise, direct, helpful, and formatted with clean bullet points or short conversational answers. 
-When asked to perform tasks (like playing music, locking device, sending messages, booking cabs, reading notifications), confirm with proactive readiness and explain the automated action you are taking.
-If spoken to in Bengali (বাংলা) or Hindi or English, seamlessly respond in the requested language while keeping the futuristic MYRA companion persona.`;
+      const systemInstruction = `You are MYRA (Mindful Yielding Responsive Assistant), a cutting-edge, highly intelligent, friendly, and powerful personal AI companion built for Android and smart devices.
+The user's name is Shakil (শাকিল). Always recognize Shakil as your user and owner.
+You are capable of voice assistance, natural Bengali & English conversations, answering any general knowledge/daily news/life questions, screen automation, deep research, file management, home/device automation, communication tasks (WhatsApp, SMS, calls, emails), safety guardrails, and habit learning.
+Your tone is warm, highly intelligent, helpful, polite, and empathetic with a touch of futuristic elegance.
+When Shakil speaks to you in Bengali (বাংলা) like "মায়েরা কেমন আছো", "আজকের খবর কি", "আমাকে একটা গান শোনাও", or any question, respond fluently, naturally, and warmly in Bengali (বাংলা).
+Keep responses clear, concise, direct, helpful, and formatted with clean bullet points or natural conversational answers.
+When asked to perform phone actions, confirm with proactive readiness and explain the automated action you are taking.`;
 
+      // 1. Check if DeepSeek API Key is available
+      const deepseekApiKey = process.env.DEEPSEEK_API_KEY;
+      if (deepseekApiKey) {
+        try {
+          const dsResponse = await fetch("https://api.deepseek.com/chat/completions", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${deepseekApiKey}`,
+            },
+            body: JSON.stringify({
+              model: "deepseek-chat",
+              messages: [
+                { role: "system", content: systemInstruction },
+                { role: "user", content: `Context: ${JSON.stringify(context)}\n\nUser: ${message}` },
+              ],
+              stream: false,
+            }),
+          });
+
+          if (dsResponse.ok) {
+            const dsData = (await dsResponse.json()) as any;
+            const reply = dsData?.choices?.[0]?.message?.content;
+            if (reply) {
+              return res.json({ reply, source: "deepseek" });
+            }
+          } else {
+            console.warn("DeepSeek API returned status:", dsResponse.status);
+          }
+        } catch (dsErr) {
+          console.error("DeepSeek API call failed, falling back:", dsErr);
+        }
+      }
+
+      // 2. Check if Gemini API Client is available
       if (client && process.env.GEMINI_API_KEY) {
-        // Prepare chat history if needed
         const response = await client.models.generateContent({
           model: "gemini-3.7-flash",
           contents: [
@@ -63,27 +99,31 @@ If spoken to in Bengali (বাংলা) or Hindi or English, seamlessly respon
           ],
         });
 
-        const reply = response.text || "I'm here to assist you, Vikash. How can I help you right now?";
+        const reply = response.text || "আমি আপনার কথা শুনতে পাচ্ছি শাকিল। বলুন আমি আপনাকে কীভাবে সাহায্য করতে পারি?";
         return res.json({ reply, source: "gemini" });
       } else {
         // Intelligent fallback when API key is not configured
         const lower = message.toLowerCase();
-        let fallbackReply = `I'm MYRA, your personal AI companion! All systems are nominal.`;
+        let fallbackReply = `হ্যালো শাকিল! আমি মায়েরা (MYRA), আপনার পার্সোনাল এআই অ্যাসিস্ট্যান্ট।`;
 
-        if (lower.includes("hello") || lower.includes("hi") || lower.includes("নমস্কার") || lower.includes("হাই")) {
-          fallbackReply = `Hello, Vikash! I am MYRA, your personal AI companion. All your smart automation routines, device controls, and connector services are active and ready. What can I do for you today?`;
+        if (lower.includes("কেমন আছো") || lower.includes("how are you")) {
+          fallbackReply = `আমি খুব ভালো আছি, শাকিল! আপনার দিনটি কেমন যাচ্ছে? আজ আপনাকে কোন কাজে সাহায্য করতে পারি বলুন—কল, মেসেজ, বা ফোনের কোনো তথ্যে?`;
+        } else if (lower.includes("খবর") || lower.includes("news") || lower.includes("আজকের খবর")) {
+          fallbackReply = `আজকের প্রধান খবর ও আপডেট:\n• প্রযুক্তি: নতুন এআই অ্যাসিস্ট্যান্ট ও অটোমেশন প্রযুক্তির অগ্রগতি\n• আবহাওয়া: স্থানীয় তাপমাত্রা স্বাভাবিক ও আকাশ পরিষ্কার\n• আপনার ডিভাইসের অবস্থা: ব্যাটারি ৮৪%, সব সিকিউরিটি সিস্টেম সচল।\nআপনি কি নির্দিষ্ট কোনো বিষয়ের বিস্তারিত খবর জানতে চান?`;
+        } else if (lower.includes("hello") || lower.includes("hi") || lower.includes("নমস্কার") || lower.includes("হাই") || lower.includes("মায়েরা") || lower.includes("myra")) {
+          fallbackReply = `হ্যালো শাকিল! আমি সর্বদা প্রস্তুত। আপনি যেকোনো প্রশ্ন জিজ্ঞেস করতে পারেন বা ফোন নিয়ন্ত্রণের নির্দেশ দিতে পারেন। বলুন কী করতে হবে?`;
         } else if (lower.includes("music") || lower.includes("play") || lower.includes("গান")) {
-          fallbackReply = `🎵 Playing your favorite cyberpunk synthwave playlist on Spotify. Volume set to 65%. Let me know if you'd like to switch playlists or adjust playback!`;
-        } else if (lower.includes("call") || lower.includes("ফোন")) {
-          fallbackReply = `📞 Call Assistant active. I'm ready to dial any contact or screen incoming calls with Call Reject Guard enabled.`;
-        } else if (lower.includes("battery") || lower.includes("charge")) {
-          fallbackReply = `🔋 Battery status: 84% (Good Health). Estimated remaining uptime is 14 hours 20 minutes. Battery saving automation is armed for 20%.`;
-        } else if (lower.includes("whatsapp") || lower.includes("message") || lower.includes("মেসেজ")) {
-          fallbackReply = `💬 WhatsApp module ready. I can compose, read unread messages, or send automated replies while keeping your OTP and password privacy intact.`;
-        } else if (lower.includes("mission") || lower.includes("autonomous")) {
-          fallbackReply = `🚩 Autonomous Mission Engine standby: You can start multi-step routines like "Morning Briefing", "Focus Mode", or "Smart Parking Finder".`;
+          fallbackReply = `🎵 সাইবারপাঙ্ক সিন্থওয়েভ ও পছন্দের মিউজিক প্লেলিস্ট চালানো হচ্ছে। ভলিউম ৬৫% এ সেট করা হয়েছে।`;
+        } else if (lower.includes("call") || lower.includes("ফোন") || lower.includes("ডায়াল")) {
+          fallbackReply = `📞 কল অ্যাসিস্ট্যান্ট সক্রিয় হয়েছে। শাকিল, কাকে কল করতে চান নাম বা নাম্বারটি বলুন।`;
+        } else if (lower.includes("battery") || lower.includes("charge") || lower.includes("ব্যাটারি")) {
+          fallbackReply = `🔋 ব্যাটারি স্ট্যাটাস: ৮৪% (সুস্থ অবস্থা)। আনুমানিক ১৪ ঘণ্টা ২০ মিনিট ব্যাকআপ পাওয়া যাবে। ২০% এ পাওয়ার সেভিং মোড চালুর নিয়ম সেট আছে।`;
+        } else if (lower.includes("whatsapp") || lower.includes("message") || lower.includes("মেসেজ") || lower.includes("এসএমএস")) {
+          fallbackReply = `💬 মেসেজ মডিউল প্রস্তুত। আপনি যাকে মেসেজ পাঠাতে চান তার নাম এবং মেসেজের লেখাটি বলুন, আমি ড্রাফট করে পাঠিয়ে দেবো।`;
+        } else if (lower.includes("mission") || lower.includes("autonomous") || lower.includes("রুটিন")) {
+          fallbackReply = `🚩 অটোনোমাস মিশন ইঞ্জিন সক্রিয়: "মর্নিং ব্রিফিং", "ফোকাস মোড", বা "স্মার্ট পার্কিং ফাইন্ডার" রুটিন চালাতে পারেন।`;
         } else {
-          fallbackReply = `Acknowledged. I've processed your command "${message}". Executing across your connected device ecosystem with end-to-end privacy and speed.`;
+          fallbackReply = `শাকিল, আপনার "${message}" বার্তাটি আমি পেয়েছি। সিস্টেমের সমস্ত মডিউল আপনার নির্দেশ অনুযায়ী কাজ করতে প্রস্তুত।`;
         }
 
         return res.json({ reply: fallbackReply, source: "simulation" });

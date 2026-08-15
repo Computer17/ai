@@ -163,12 +163,12 @@ export const CenterHero: React.FC<CenterHeroProps> = ({
   };
 
   const quickPrompts = [
+    "মায়েরা কেমন আছো?",
+    "আজকের খবর কি?",
     "Play Cyberpunk Music",
     "Lock Device Now",
     "Read Latest OTP",
     "Start Morning Mission",
-    "Extract Text OCR",
-    "Scan Storage",
   ];
 
   return (
@@ -224,7 +224,7 @@ export const CenterHero: React.FC<CenterHeroProps> = ({
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-base sm:text-lg font-black tracking-wide text-white font-mono">
-                  Hello, Vikash
+                  Hello, Shakil
                 </h3>
                 <p className="text-xs text-zinc-400 font-medium">How can I assist you today?</p>
               </div>
